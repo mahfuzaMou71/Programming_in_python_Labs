@@ -1,0 +1,86 @@
+=== 1. DATA UNDERSTANDING ===
+Rows, columns : (1000, 18)
+Missing values: 0
+Duplicate rows: 0
+
+Column types:
+Unnamed: 0                  int64
+age                         int64
+gender                        str
+year_in_school                str
+major                         str
+monthly_income              int64
+financial_aid               int64
+tuition                     int64
+housing                     int64
+food                        int64
+transportation              int64
+books_supplies              int64
+entertainment               int64
+personal_care               int64
+technology                  int64
+health_wellness             int64
+miscellaneous               int64
+preferred_payment_method      str
+
+Basic statistics:
+                  count    mean    std     min     25%     50%     75%     max
+Unnamed: 0       1000.0   499.5  288.8     0.0   249.8   499.5   749.2   999.0
+age              1000.0    21.7    2.3    18.0    20.0    22.0    24.0    25.0
+monthly_income   1000.0  1020.6  293.8   501.0   770.8  1021.0  1288.2  1500.0
+financial_aid    1000.0   504.8  287.1     0.0   261.0   513.0   751.5  1000.0
+tuition          1000.0  4520.4  860.7  3003.0  3779.8  4547.5  5285.0  6000.0
+housing          1000.0   696.0  171.2   401.0   538.8   704.5   837.2  1000.0
+food             1000.0   252.6   86.9   100.0   175.0   255.0   330.0   400.0
+transportation   1000.0   124.6   43.6    50.0    88.0   123.0   162.2   200.0
+books_supplies   1000.0   174.8   72.4    50.0   112.0   175.0   238.0   300.0
+entertainment    1000.0    84.8   38.0    20.0    54.0    86.0   116.0   150.0
+personal_care    1000.0    60.7   22.9    20.0    41.0    62.0    80.0   100.0
+technology       1000.0   178.3   71.7    50.0   114.0   178.0   241.0   300.0
+health_wellness  1000.0   114.3   49.6    30.0    73.0   115.0   158.0   200.0
+miscellaneous    1000.0   108.9   52.4    20.0    63.8   110.0   153.0   200.0
+
+=== 2. CLEANING AND PREPARATION ===
+Dropped the leftover index column ['Unnamed: 0'].
+Removed 0 duplicate rows.
+Handled 0 missing values (dropped rows with gaps).
+Stripped spaces in the text columns.
+Outliers found with the IQR rule: 0 (none removed).
+Added total_spending, total_income, balance, overspends and one column per CampusCash category (app_Food ... app_Other).
+Tuition is per term, so it is kept but left out of monthly totals.
+Processed file saved: /home/claude/work/campuscash/data/student_spending_processed.csv
+
+=== 3. EDA ===
+Average spending share per CampusCash category: {'Food': 14.1, 'Transport': 6.9, 'Books': 9.7, 'Rent': 38.8, 'Entertainment': 4.7, 'Other': 25.7}
+Average total spending: 1795   Average income + aid: 1525
+Students spending more than income + aid: 70.5%
+Correlation of total spending with: {'monthly_income': 0.002, 'financial_aid': 0.0, 'age': 0.035, 'tuition': -0.031}
+7 figures saved in outputs/figures
+
+=== 4. MODELLING ===
+KMeans clustering of spending habits
+Silhouette score per k: k=2: 0.086, k=3: 0.079, k=4: 0.080, k=5: 0.082, k=6: 0.080
+Chosen k = 2
+
+Average monthly spending per cluster:
+          food  transportation  books_supplies  housing  entertainment  personal_care  technology  health_wellness  miscellaneous  total_spending
+cluster                                                                                                                                          
+0        325.0           128.0           191.0    666.0           85.0           65.0       186.0            118.0          106.0          1871.0
+1        185.0           122.0           159.0    724.0           85.0           56.0       171.0            111.0          112.0          1724.0
+
+Students per cluster: cluster, 0    484, 1    516
+Note: the silhouette score is low, so the groups overlap strongly. Spending habits in this dataset form a continuum, not clear groups.
+
+Classification: does the student spend more than income + aid?
+Overspending students: 70.5%  (always guessing the majority class gives 70.5% accuracy)
+
+A) With income and aid as features (the budget rule is partly built in):
+   Logistic regression                       accuracy  86.9% (+/- 2.9)
+   Random forest                             accuracy  85.5% (+/- 3.1)
+B) Without income and aid (profile only):
+   Logistic regression                       accuracy  70.5% (+/- 0.0)
+   Random forest                             accuracy  64.4% (+/- 0.9)
+
+Regression: can we predict total monthly spending from the profile?
+Linear regression, 5-fold cross-validated R-squared = -0.016
+R-squared is close to zero: age, income, aid, tuition, gender, year, major and payment method explain almost none of the variation in spending.
